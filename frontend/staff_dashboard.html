@@ -1,0 +1,210 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusBite Staff Dashboard</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+
+    <style>
+        body {
+            background: #fff8f1;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        .staff-header {
+            background: #e87524;
+            color: white;
+            padding: 22px;
+            text-align: center;
+        }
+
+        .staff-header h1 {
+            margin: 0 0 8px;
+        }
+
+        .dashboard {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 15px;
+        }
+
+        .order-card {
+            background: white;
+            padding: 22px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000012;
+        }
+
+        .order-card h3 {
+            color: #e87524;
+        }
+
+        .order-info p {
+            margin: 9px 0;
+        }
+
+        .status-form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        select, button {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+        }
+
+        button {
+            background: #e87524;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #c85b13;
+        }
+
+        .empty-message {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 15px;
+            color: #b95010;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="staff-header">
+        <h1>CampusBite</h1>
+        <p>Canteen Staff Dashboard</p>
+    </header>
+
+    <main class="dashboard">
+
+        <h2>Incoming Orders</h2>
+        <p>View orders and update their payment and preparation status.</p>
+
+        {% for order in orders %}
+
+        <div class="order-card">
+
+            <h3>Order {{ order.order_number }}</h3>
+
+            <div class="order-info">
+
+                <p><strong>Student:</strong> {{ order.student_name }}</p>
+
+                <p><strong>Table:</strong>
+                    {{ order.table_number|default:"Not specified" }}
+                </p>
+
+                <p><strong>Total:</strong> Rs. {{ order.total_price }}</p>
+
+                <p><strong>Placed at:</strong> {{ order.created_at }}</p>
+
+                <p><strong>Payment Method:</strong>
+                    {{ order.get_payment_method_display }}
+                </p>
+
+                <p><strong>Payment Status:</strong>
+                    {{ order.payment_status }}
+                </p>
+
+                <p><strong>Transaction ID:</strong>
+                    {{ order.payment_transaction_id|default:"Not available" }}
+                </p>
+
+                <p><strong>Order Status:</strong>
+                    {{ order.order_status }}
+                </p>
+
+                <p><strong>Food items:</strong></p>
+
+                <ul>
+                    {% for item in order.items.all %}
+                    <li>
+                        {{ item.food.name }} × {{ item.quantity }}
+                        — Rs. {{ item.price }}
+                    </li>
+                    {% empty %}
+                    <li>No food items recorded.</li>
+                    {% endfor %}
+                </ul>
+
+            </div>
+
+            <form method="POST" class="status-form">
+                {% csrf_token %}
+
+                <input type="hidden" name="order_id" value="{{ order.id }}">
+
+                <label for="payment-{{ order.id }}">Payment:</label>
+
+                <select id="payment-{{ order.id }}" name="payment_status">
+
+                    <option value="Pending"
+                        {% if order.payment_status == "Pending" %}selected{% endif %}>
+                        Pending
+                    </option>
+
+                    <option value="Paid"
+                        {% if order.payment_status == "Paid" %}selected{% endif %}>
+                        Paid
+                    </option>
+
+                    <option value="Failed"
+                        {% if order.payment_status == "Failed" %}selected{% endif %}>
+                        Failed
+                    </option>
+
+                </select>
+
+                <label for="status-{{ order.id }}">Order:</label>
+
+                <select id="status-{{ order.id }}" name="order_status">
+
+                    {% for status in order_statuses %}
+                    <option value="{{ status }}"
+                        {% if order.order_status == status %}selected{% endif %}>
+                        {{ status }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+
+                <button type="submit">Update Order</button>
+
+            </form>
+
+        </div>
+
+        {% empty %}
+
+        <div class="empty-message">
+            <h3>No orders yet</h3>
+            <p>New student orders will appear here.</p>
+        </div>
+
+        {% endfor %}
+
+        <a class="back-link" href="/">Back to Student Website</a>
+
+    </main>
+
+</body>
+</html>

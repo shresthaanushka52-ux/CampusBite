@@ -1,0 +1,227 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusBite</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <main class="main-content">
+
+        <nav class="top-nav">
+            <div class="brand">
+                <span class="brand-icon">🍴</span>
+                <span>CampusBite</span>
+            </div>
+
+            <input
+                type="text"
+                id="menuSearch"
+                placeholder="🔍 Search food..."
+            >
+
+            <a href="#cart" class="cart-link">🛒 My Cart</a>
+        </nav>
+
+        <section class="welcome-banner">
+            <div>
+                <h1>Fresh food, happy students!</h1>
+                <p>Your college canteen, now just a click away.</p>
+            </div>
+            <span class="banner-icon">🍔</span>
+        </section>
+
+        <section class="student-info">
+            <h2>👤 Student Information</h2>
+
+            <input type="text" id="studentName" placeholder="Enter your name">
+            <input type="text" id="tableNumber" placeholder="Table number (optional)">
+        </section>
+
+        <section class="categories">
+            <h2>Explore Categories</h2>
+
+            <div class="category-list">
+                <button type="button" class="category-item active" data-category="all">🍽️ All Food</button>
+                <button type="button" class="category-item" data-category="snacks">🥟 Snacks</button>
+                <button type="button" class="category-item" data-category="noodles">🍜 Noodles</button>
+                <button type="button" class="category-item" data-category="drinks">🥤 Drinks</button>
+            </div>
+        </section>
+
+        <section class="menu">
+            <h2>Popular Dishes</h2>
+            <p class="menu-subtitle">Choose your favourite food.</p>
+
+            <div class="food-container">
+
+                {% for food in foods %}
+
+                <div class="food-card"
+                     data-food-name="{{ food.name|lower }}"
+                     data-category="{% if 'mo:mo' in food.name|lower or 'samosa' in food.name|lower %}snacks{% elif 'chowmein' in food.name|lower %}noodles{% elif 'tea' in food.name|lower %}drinks{% else %}other{% endif %}">
+
+                    {% if 'mo:mo' in food.name|lower %}
+                        <img src="https://joyous-production.s3.us-west-2.amazonaws.com/images/businessWebsiteBannerImage/more_delicious_momo.webp" alt="Momo" class="food-image">
+
+                    {% elif 'chowmein' in food.name|lower %}
+                        <img src="https://images.unsplash.com/photo-1585032226651-759b368d7246?w=500" alt="Chowmein" class="food-image">
+
+                    {% elif 'tea' in food.name|lower %}
+                        <img src="https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=500" alt="Tea" class="food-image">
+
+                    {% elif 'samosa' in food.name|lower %}
+                        <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?w=500" alt="Samosa" class="food-image">
+
+                    {% elif 'burger' in food.name|lower %}
+                        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500" alt="Burger" class="food-image">
+
+                    {% else %}
+                        <div class="food-icon">🍽️</div>
+                    {% endif %}
+
+                    <h3>{{ food.name }}</h3>
+                    <p>{{ food.description }}</p>
+
+                    <div class="food-card-bottom">
+                        <h4>Rs. {{ food.price }}</h4>
+
+                        <button type="button" onclick="addToCart('{{ food.name|escapejs }}', {{ food.price }})">
+                            + Add
+                        </button>
+                    </div>
+
+                </div>
+
+                {% empty %}
+                    <p>No food items are currently available.</p>
+                {% endfor %}
+
+            </div>
+        </section>
+
+    </main>
+
+    <aside class="cart-sidebar" id="cart">
+
+    <h2>🛒 Your Cart (<span id="cart-count">0</span>)</h2>
+
+    <div id="cart-items">
+        <p class="empty-cart">Your cart is empty.</p>
+    </div>
+    <button type="button" class="clear-cart-btn" onclick="clearCart()">
+    🗑️ Clear Cart
+</button>
+
+        <div class="cart-summary">
+            <h3>Total Amount</h3>
+            <h2>Rs. <span id="total">0</span></h2>
+                <div class="payment-method">
+    <h3>Choose Payment Method</h3>
+
+    <label>
+        <input type="radio" name="paymentMethod" value="Cash" checked>
+        Cash on Pickup
+    </label>
+
+    <label>
+        <input type="radio" name="paymentMethod" value="eSewa">
+        eSewa
+    </label>
+
+    <label>
+        <input type="radio" name="paymentMethod" value="Khalti">
+        Khalti
+    </label>
+</div>
+<div class="payment-method">
+
+    <h3>Choose Payment Method</h3>
+
+    <label>
+        <input type="radio" name="paymentMethod" value="Cash" checked>
+        Cash on Pickup
+    </label>
+
+    <label>
+        <input type="radio" name="paymentMethod" value="eSewa">
+        eSewa
+    </label>
+
+    <label>
+        <input type="radio" name="paymentMethod" value="Khalti">
+        Khalti
+    </label>
+
+</div>
+            <button class="order-btn" onclick="placeOrder()">
+                Proceed to Checkout
+            </button>
+        </div>
+
+    </aside>
+
+</div>
+
+ style="display: none;">
+
+    <h2>🎉 Order Confirmed!</h2>
+
+<section id="confirmation" style="display: none;">
+
+    <h2>🎉 Order Confirmed!</h2>
+
+    <p><strong>Order Number:</strong>
+        <span id="orderNumber"></span>
+    </p>
+
+    <p><strong>Student Name:</strong>
+        <span id="confirmedName"></span>
+    </p>
+
+    <p><strong>Table Number:</strong>
+        <span id="confirmedTable"></span>
+    </p>
+
+    <p><strong>Total:</strong>
+        Rs. <span id="confirmedTotal"></span>
+    </p>
+
+    <p><strong>Payment Method:</strong>
+        <span id="confirmedMethod"></span>
+    </p>
+
+    <p><strong>Payment Status:</strong>
+        <span id="confirmedPayment">Pending</span>
+    </p>
+
+    <p><strong>Order Status:</strong>
+        <span id="confirmedStatus">Received</span>
+    </p>
+
+    <p>Please follow your selected payment method to complete payment.</p>
+    <button
+    type="button"
+    id="cancelOrderBtn"
+    onclick="cancelOrder()"
+>
+    Cancel Order
+</button>
+
+</section>
+
+<footer>
+    <p>© 2026 CampusBite | College Canteen</p>
+</footer>
+
+<script src="{% static 'script.js' %}"></script>
+
+</body>
+</html>
